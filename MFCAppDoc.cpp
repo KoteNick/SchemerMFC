@@ -24,6 +24,7 @@ IMPLEMENT_DYNCREATE(CMFCAppDoc, CDocument)
 
 BEGIN_MESSAGE_MAP(CMFCAppDoc, CDocument)
 	ON_COMMAND(ID_EDIT_UNDO, &CMFCAppDoc::OnEditUndo)
+	ON_COMMAND(ID_EDIT_REDO, &CMFCAppDoc::OnEditRedo)
 END_MESSAGE_MAP()
 
 
@@ -137,19 +138,20 @@ void CMFCAppDoc::Dump(CDumpContext& dc) const
 
 
 // CMFCAppDoc commands
-int counter = 0;
 
 void CMFCAppDoc::OnEditUndo()
 {
-	if (con.cbuf.size() > 0) {
-		counter++;
-		CString str;
-		str.Format(L"%i ", counter);
-		OutputDebugStringW(str);
-		con.cbuf.back()->undo();
-		delete con.cbuf.back();
-		con.cbuf.pop_back();
+	con.undo();
+	CString str;
+	str.Format(L"%i", con.cbuf.size());
+	OutputDebugStringW(str);
+	UpdateAllViews(0);
+}
 
-		UpdateAllViews(0);
-	}
+
+void CMFCAppDoc::OnEditRedo()
+{
+	//добавить кнопку и OnUpdateUI, в том числе и для undo
+	con.redo();
+	UpdateAllViews(0);
 }
